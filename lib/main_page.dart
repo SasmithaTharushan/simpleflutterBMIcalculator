@@ -1,3 +1,4 @@
+import 'package:bmicalculator/bmi.dart';
 import 'package:flutter/material.dart';
 
 class MainPage extends StatefulWidget {
@@ -16,19 +17,8 @@ class _MainPageState extends State<MainPage> {
 
   // BMI calculator function
   void calculateBMI() {
-    double heightInMeters = height / 100; // Convert height to meters
-    bmi = weight / (heightInMeters * heightInMeters); // BMI formula
-
-    // Categorize BMI
-    if (bmi < 18.5) {
-      bmiCategory = "Underweight";
-    } else if (bmi >= 18.5 && bmi < 24.9) {
-      bmiCategory = "Normal weight";
-    } else if (bmi >= 25 && bmi < 29.9) {
-      bmiCategory = "Overweight";
-    } else {
-      bmiCategory = "Obesity";
-    }
+    bmi = bmiFor(heightCm: height, weightKg: weight);
+    bmiCategory = categoryFor(bmi);
   }
 
   @override
