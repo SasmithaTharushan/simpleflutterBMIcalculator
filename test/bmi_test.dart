@@ -38,4 +38,16 @@ void main() {
     expect(categoryFor(29.95), 'Overweight');
     expect(categoryFor(30), 'Obesity');
   });
+
+  testWidgets('saves results into the history', (tester) async {
+    tester.view.physicalSize = const Size(500, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MaterialApp(home: MainPage()));
+    expect(find.text('Save a result to start your history.'), findsOneWidget);
+    await tester.tap(find.text('Save result'));
+    await tester.pump();
+    expect(find.text('31.1'), findsOneWidget);
+    expect(find.byType(Slider), findsNWidgets(2));
+  });
 }

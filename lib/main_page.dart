@@ -1,4 +1,5 @@
 import 'package:bmicalculator/bmi.dart';
+import 'package:bmicalculator/history_chart.dart';
 import 'package:flutter/material.dart';
 
 class MainPage extends StatefulWidget {
@@ -14,6 +15,8 @@ class _MainPageState extends State<MainPage> {
   late double bmi;
   late String bmiCategory;
   bool imperial = false;
+  final List<double> history = []; // Kept while the app is open.
+  static const int historyLength = 10;
   Color selectedGenderColor = Colors.transparent; // For gender selection
 
   @override
@@ -224,7 +227,32 @@ class _MainPageState extends State<MainPage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 50),
+                const SizedBox(height: 16),
+                Slider(
+                  key: const Key('height-slider'),
+                  min: 50,
+                  max: 250,
+                  value: height.toDouble(),
+                  semanticFormatterCallback: (v) => 'Height ${heightLabel(v.round(), imperial: imperial)}',
+                  onChanged: (v) => setState(() {
+                    height = v.round();
+                    calculateBMI();
+                  }),
+                ),
+                const Text('Slide to set height'),
+                Slider(
+                  key: const Key('weight-slider'),
+                  min: 30,
+                  max: 300,
+                  value: weight.toDouble(),
+                  semanticFormatterCallback: (v) => 'Weight ${weightLabel(v.round(), imperial: imperial)}',
+                  onChanged: (v) => setState(() {
+                    weight = v.round();
+                    calculateBMI();
+                  }),
+                ),
+                const Text('Slide to set weight'),
+                const SizedBox(height: 24),
                 Column(
                   children: [
                     const Text(
@@ -253,6 +281,16 @@ class _MainPageState extends State<MainPage> {
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 13, color: Colors.black54),
                     ),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: () => setState(() {
+                        history.add(bmi);
+                        if (history.length > historyLength) history.removeAt(0);
+                      }),
+                      child: const Text('Save result'),
+                    ),
+                    const SizedBox(height: 12),
+                    HistoryChart(values: history),
                   ],
                 ),
               ],
