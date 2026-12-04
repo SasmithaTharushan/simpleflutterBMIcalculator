@@ -11,9 +11,16 @@ class MainPage extends StatefulWidget {
 class _MainPageState extends State<MainPage> {
   int height = 150;
   int weight = 70;
-  double bmi = 22.0; // Default BMI value, will be updated dynamically.
-  String bmiCategory = "Normal"; // Initial BMI Category
+  late double bmi;
+  late String bmiCategory;
+  bool imperial = false;
   Color selectedGenderColor = Colors.transparent; // For gender selection
+
+  @override
+  void initState() {
+    super.initState();
+    calculateBMI(); // The first screen must match the starting height and weight.
+  }
 
   // BMI calculator function
   void calculateBMI() {
@@ -25,7 +32,7 @@ class _MainPageState extends State<MainPage> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        body: Padding(
+        body: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
           child: Container(
             color: Colors.white, // Background color
@@ -81,7 +88,16 @@ class _MainPageState extends State<MainPage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 40), // Add spacing between the rows
+                SegmentedButton<bool>(
+                  segments: const [
+                    ButtonSegment(value: false, label: Text('Metric')),
+                    ButtonSegment(value: true, label: Text('Imperial')),
+                  ],
+                  selected: {imperial},
+                  onSelectionChanged: (choice) =>
+                      setState(() => imperial = choice.first),
+                ),
+                const SizedBox(height: 16), // Add spacing between the rows
                 // Height and Weight Adjustment Row
                 Row(
                   children: [
@@ -100,7 +116,7 @@ class _MainPageState extends State<MainPage> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
-                              "$height cm",
+                              heightLabel(height, imperial: imperial),
                               style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Colors.blue),
                             ),
                           ),
@@ -161,7 +177,7 @@ class _MainPageState extends State<MainPage> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
-                              "$weight kg",
+                              weightLabel(weight, imperial: imperial),
                               style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Colors.red),
                             ),
                           ),
@@ -230,6 +246,12 @@ class _MainPageState extends State<MainPage> {
                     Text(
                       bmiCategory, // Display BMI category dynamically
                       style: TextStyle(fontSize: 20, color: Colors.black),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'BMI is a screening measure, not a diagnosis.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, color: Colors.black54),
                     ),
                   ],
                 ),

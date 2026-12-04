@@ -12,3 +12,14 @@ String categoryFor(double bmi) {
   if (bmi < 30) return 'Overweight';
   return 'Obesity';
 }
+
+/// Height for display, for example `170 cm` or `5' 7"`.
+String heightLabel(int heightCm, {required bool imperial}) {
+  if (!imperial) return '$heightCm cm';
+  final inches = (heightCm / 2.54).round();
+  return "${inches ~/ 12}' ${inches % 12}\"";
+}
+
+/// Weight for display, for example `70 kg` or `154 lb`.
+String weightLabel(int weightKg, {required bool imperial}) =>
+    imperial ? '${(weightKg * 2.20462).round()} lb' : '$weightKg kg';
